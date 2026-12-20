@@ -18,7 +18,7 @@ package org.typefactory.impl;
 import static org.typefactory.impl.Constants.EMPTY_CHAR_ARRAY;
 import static org.typefactory.impl.Constants.EMPTY_INT_ARRAY;
 import static org.typefactory.impl.Constants.EMPTY_LONG_ARRAY;
-import static org.typefactory.impl.SubsetUtils.defaultIfNullOrEmpty;
+import static org.typefactory.impl.SubsetUtils.copyArrayConvertingNullToEmpty;
 import static org.typefactory.impl.SubsetUtils.getInclusiveFrom;
 import static org.typefactory.impl.SubsetUtils.getInclusiveTo;
 
@@ -100,9 +100,9 @@ class RangedSubsetImpl implements RangedSubset {
       final long[] tripleByteCodePointRanges,
       final int numberOfCodePointRanges,
       final int numberOfCodePointsInCodePointRanges) {
-    this.singleByteCodePointRanges = defaultIfNullOrEmpty(singleByteCodePointRanges, EMPTY_CHAR_ARRAY);
-    this.doubleByteCodePointRanges = defaultIfNullOrEmpty(doubleByteCodePointRanges, EMPTY_INT_ARRAY);
-    this.tripleByteCodePointRanges = defaultIfNullOrEmpty(tripleByteCodePointRanges, EMPTY_LONG_ARRAY);
+    this.singleByteCodePointRanges = copyArrayConvertingNullToEmpty(singleByteCodePointRanges);
+    this.doubleByteCodePointRanges = copyArrayConvertingNullToEmpty(doubleByteCodePointRanges);
+    this.tripleByteCodePointRanges = copyArrayConvertingNullToEmpty(tripleByteCodePointRanges);
     this.numberOfCodePointRanges = numberOfCodePointRanges;
     this.numberOfCodePointsInCodePointRanges = numberOfCodePointsInCodePointRanges;
   }

@@ -82,9 +82,7 @@ public class ru extends root {
    * <p>A {@code null} value indicates that the auxiliary characters
    *    are inherited from the superclass.</p>
    */
-  static final Subset AUXILIARY_CHARACTERS_SUBSET = Factory.rangedSubset(
-
-      0, 0);
+  static final Subset AUXILIARY_CHARACTERS_SUBSET = Factory.emptySubset();
 
 
   /**

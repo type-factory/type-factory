@@ -343,16 +343,22 @@ final class SubsetUtils {
     return count;
   }
 
-  static char[] defaultIfNullOrEmpty(final char[] array, final char[] defaultArray) {
-    return array == null || array.length == 0 ? defaultArray : array;
+  static char[] copyArrayConvertingNullToEmpty(final char[] array) {
+    return array == null || array.length == 0
+        ? Constants.EMPTY_CHAR_ARRAY
+        : Arrays.copyOf(array, array.length);
   }
 
-  static int[] defaultIfNullOrEmpty(final int[] array, final int[] defaultArray) {
-    return array == null || array.length == 0 ? defaultArray : array;
+  static int[] copyArrayConvertingNullToEmpty(final int[] array) {
+    return array == null || array.length == 0
+        ? Constants.EMPTY_INT_ARRAY
+        : Arrays.copyOf(array, array.length);
   }
 
-  static long[] defaultIfNullOrEmpty(final long[] array, final long[] defaultArray) {
-    return array == null || array.length == 0 ? defaultArray : array;
+  static long[] copyArrayConvertingNullToEmpty(final long[] array) {
+    return array == null || array.length == 0
+        ? Constants.EMPTY_LONG_ARRAY
+        : Arrays.copyOf(array, array.length);
   }
 
   /**
@@ -645,7 +651,7 @@ final class SubsetUtils {
       final Iterable<CodePointRange> ranges,
       final Iterable<Category> categories,
       final Iterable<String> strings,
-      final boolean targetJavaPattern) {
+      final boolean toJavaRegexPattern) {
 
     final var rangesIterator = Objects.requireNonNullElse(ranges, Constants.EMPTY_CODE_POINT_RANGE_ITERABLE).iterator();
     final var categoriesIterator = Objects.requireNonNullElse(categories, Constants.EMPTY_CATEGORY_ITERABLE).iterator();
@@ -656,25 +662,22 @@ final class SubsetUtils {
     }
 
     final var s = new StringBuilder();
-    if (stringsIterator.hasNext() && (rangesIterator.hasNext() || categoriesIterator.hasNext())) {
-      s.append('(');
-    }
     if (rangesIterator.hasNext() || categoriesIterator.hasNext()) {
       s.append('[');
       while (rangesIterator.hasNext()) {
         final var range = rangesIterator.next();
         switch (range.inclusiveTo - range.inclusiveFrom) {
           case 0:
-            appendCodePoint(s, range.inclusiveFrom, targetJavaPattern);
+            appendCodePoint(s, range.inclusiveFrom, toJavaRegexPattern);
             break;
           case 1:
-            appendCodePoint(s, range.inclusiveFrom, targetJavaPattern);
-            appendCodePoint(s, range.inclusiveTo, targetJavaPattern);
+            appendCodePoint(s, range.inclusiveFrom, toJavaRegexPattern);
+            appendCodePoint(s, range.inclusiveTo, toJavaRegexPattern);
             break;
           default:
-            appendCodePoint(s, range.inclusiveFrom, targetJavaPattern);
+            appendCodePoint(s, range.inclusiveFrom, toJavaRegexPattern);
             s.append('-');
-            appendCodePoint(s, range.inclusiveTo, targetJavaPattern);
+            appendCodePoint(s, range.inclusiveTo, toJavaRegexPattern);
             break;
         }
       }
@@ -694,9 +697,6 @@ final class SubsetUtils {
       if (s.charAt(s.length() - 1) == '|') {
         s.setLength(s.length() - 1);
       }
-    }
-    if (s.charAt(0) == '(') {
-      s.append(')');
     }
     return s.toString();
   }

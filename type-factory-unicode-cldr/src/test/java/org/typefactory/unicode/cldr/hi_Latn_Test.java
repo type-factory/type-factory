@@ -160,14 +160,14 @@ class hi_Latn_Test extends hi_Test {
 
   @Test
   void getAuxiliarySubset_toString_returnsExpectedValue() {
-    final var expected = "([ÑñĀāĒ-ĕĪīŌ-ŏŚśŪūḌḍḤḥḶḷṀṁṄ-ṇṚṛṢṣṬṭ]|L̥|M̐|R̥|R̥̄|l̥|m̐|r̥|r̥̄)";
+    final var expected = "[ÑñĀāĒ-ĕĪīŌ-ŏŚśŪūḌḍḤḥḶḷṀṁṄ-ṇṚṛṢṣṬṭ]|L̥|M̐|R̥|R̥̄|l̥|m̐|r̥|r̥̄";
     final var actual = new hi_Latn().getAuxiliarySubset().toString();
     assertThat(actual).isEqualTo(expected);
   }
 
   @Test
   void getAuxiliarySubset_toPattern_returnsExpectedValue() {
-    final var expected = "([ÑñĀāĒ-ĕĪīŌ-ŏŚśŪūḌḍḤḥḶḷṀṁṄ-ṇṚṛṢṣṬṭ]|L̥|M̐|R̥|R̥̄|l̥|m̐|r̥|r̥̄)";
+    final var expected = "[ÑñĀāĒ-ĕĪīŌ-ŏŚśŪūḌḍḤḥḶḷṀṁṄ-ṇṚṛṢṣṬṭ]|L̥|M̐|R̥|R̥̄|l̥|m̐|r̥|r̥̄";
     final var actual = new hi_Latn().getAuxiliarySubset().toPattern();
     assertThat(actual).isEqualTo(expected);
     assertThatNoException().isThrownBy(() -> Pattern.compile(actual));

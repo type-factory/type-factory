@@ -160,14 +160,14 @@ class ha_NE_Test extends ha_Test {
 
   @Test
   void getAuxiliarySubset_toString_returnsExpectedValue() {
-    final var expected = "([PQVXpqvxÀ-ÂÈ-ÊÌ-ÎÒ-ÔÙ-Ûà-âè-êì-îò-ôù-û]|R̃|r̃|ʼY|ʼy)";
+    final var expected = "[PQVXpqvxÀ-ÂÈ-ÊÌ-ÎÒ-ÔÙ-Ûà-âè-êì-îò-ôù-û]|R̃|r̃|ʼY|ʼy";
     final var actual = new ha_NE().getAuxiliarySubset().toString();
     assertThat(actual).isEqualTo(expected);
   }
 
   @Test
   void getAuxiliarySubset_toPattern_returnsExpectedValue() {
-    final var expected = "([PQVXpqvxÀ-ÂÈ-ÊÌ-ÎÒ-ÔÙ-Ûà-âè-êì-îò-ôù-û]|R̃|r̃|ʼY|ʼy)";
+    final var expected = "[PQVXpqvxÀ-ÂÈ-ÊÌ-ÎÒ-ÔÙ-Ûà-âè-êì-îò-ôù-û]|R̃|r̃|ʼY|ʼy";
     final var actual = new ha_NE().getAuxiliarySubset().toPattern();
     assertThat(actual).isEqualTo(expected);
     assertThatNoException().isThrownBy(() -> Pattern.compile(actual));

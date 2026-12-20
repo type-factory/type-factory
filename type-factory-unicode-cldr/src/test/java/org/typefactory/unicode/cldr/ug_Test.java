@@ -162,17 +162,53 @@ class ug_Test extends root_Test {
 
   @Test
   void getStandardSubset_toString_returnsExpectedValue() {
-    final var expected = "([ابتجخدر-شغف-نو-يپچژڭگھۆ-ۈۋېە]|ئا|ئه|ئو|ئى|ئۆ|ئۇ|ئۈ|ئې)";
+    final var expected = "[ابتجخدر-شغف-نو-يپچژڭگھۆ-ۈۋېە]|ئا|ئه|ئو|ئى|ئۆ|ئۇ|ئۈ|ئې";
     final var actual = new ug().getStandardSubset().toString();
     assertThat(actual).isEqualTo(expected);
   }
 
   @Test
   void getStandardSubset_toPattern_returnsExpectedValue() {
-    final var expected = "([\\u0627\\u0628\\u062a\\u062c\\u062e\\u062f\\u0631-\\u0634\\u063a\\u0641-\\u0646\\u0648-\\u064a\\u067e\\u0686\\u0698\\u06ad\\u06af\\u06be\\u06c6-\\u06c8\\u06cb\\u06d0\\u06d5]|ئا|ئه|ئو|ئى|ئۆ|ئۇ|ئۈ|ئې)";
+    final var expected = "[\\u0627\\u0628\\u062a\\u062c\\u062e\\u062f\\u0631-\\u0634\\u063a\\u0641-\\u0646\\u0648-\\u064a\\u067e\\u0686\\u0698\\u06ad\\u06af\\u06be\\u06c6-\\u06c8\\u06cb\\u06d0\\u06d5]|ئا|ئه|ئو|ئى|ئۆ|ئۇ|ئۈ|ئې";
     final var actual = new ug().getStandardSubset().toPattern();
     assertThat(actual).isEqualTo(expected);
     assertThatNoException().isThrownBy(() -> Pattern.compile(actual));
+  }
+
+  @Test
+  void getStandardSubet_matchesContentsOfUnicodeSet() {
+
+    final var subset = new ug().getStandardSubset();
+
+    final var icu4jLocale = com.ibm.icu.util.ULocale.forLanguageTag("ug");
+    final var icu4jLocaleData = com.ibm.icu.util.LocaleData.getInstance(icu4jLocale);
+    final var icu4jStandardSubset = icu4jLocaleData.getExemplarSet(
+        com.ibm.icu.text.UnicodeSet.ADD_CASE_MAPPINGS,
+        com.ibm.icu.util.LocaleData.ES_STANDARD);
+
+    final var subsetRangesIter = subset.ranges().iterator();
+    final var icu4jRangesIter = icu4jStandardSubset.ranges().iterator();
+
+    assertThat(subsetRangesIter.hasNext()).isEqualTo(icu4jRangesIter.hasNext());
+    while (subsetRangesIter.hasNext() && icu4jRangesIter.hasNext()) {
+      final var subsetRange = subsetRangesIter.next();
+      final var icu4jRange = icu4jRangesIter.next();
+      assertThat(subsetRange.inclusiveFrom).isEqualTo(icu4jRange.codepoint);
+      assertThat(subsetRange.inclusiveTo).isEqualTo(icu4jRange.codepointEnd);
+    }
+    assertThat(subsetRangesIter.hasNext()).isEqualTo(icu4jRangesIter.hasNext());
+
+    final var subsetStringsIter = subset.strings().iterator();
+    final var icu4jStringsIter = icu4jStandardSubset.strings().iterator();
+
+    assertThat(subsetStringsIter.hasNext()).isEqualTo(icu4jStringsIter.hasNext());
+    while (subsetStringsIter.hasNext() && icu4jStringsIter.hasNext()) {
+      final var subsetString = subsetStringsIter.next();
+      final var icu4jString = icu4jStringsIter.next();
+      assertThat(subsetString).isEqualTo(icu4jString);
+      assertThat(subsetString).isEqualTo(icu4jString);
+    }
+    assertThat(subsetStringsIter.hasNext()).isEqualTo(icu4jStringsIter.hasNext());
   }
 
 
