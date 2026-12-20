@@ -121,6 +121,7 @@ class TypeParserImpl_Test {
       @Override
       public void convertCodePointIfRequired(
           final int currentCodePoint, final int currentIndex, final ConverterResults converterResults) {
+        // Method left empty to ensure there is no conversion result and the code-point is preserved
       }
     };
 
