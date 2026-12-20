@@ -31,17 +31,17 @@ interface Converter {
 
   /**
    * Creates a reusable {@link ConverterResults} instance that should be used with the
-   * {@link #codePointConversionIsRequired(int, int, ConverterResults)} method.
+   * {@link #convertCodePointIfRequired(int, int, ConverterResults)} method.
    *
    * @return a reusable {@link ConverterResults} instance.
    */
   ConverterResults createConverterResults();
 
-  boolean codePointConversionIsRequired(final int currentCodePoint, final int currentIndex, final ConverterResults converterResults);
-
-  default boolean codePointConversionIsNotRequired(final int currentCodePoint, final int currentIndex, final ConverterResults converterResults) {
-    return !codePointConversionIsRequired(currentCodePoint, currentIndex, converterResults);
-  }
+  /**
+   * Converts the current code-point when a conversion is configured, storing the result in {@code converterResults}.
+   * A {@code null} converted sequence indicates that no conversion was required.
+   */
+  void convertCodePointIfRequired(final int currentCodePoint, final int currentIndex, final ConverterResults converterResults);
 
   static ConverterBuilder builder() {
     return new ConverterBuilder();
@@ -51,6 +51,9 @@ interface Converter {
 
     int getConvertFromIndex();
 
+    /**
+     * @return the converted code-point sequence, or {@code null} if no conversion was required.
+     */
     int[] getConvertToCodePointSequence();
   }
 

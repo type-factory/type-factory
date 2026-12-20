@@ -16,11 +16,33 @@
 package org.typefactory.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 class CodePointToCodePointSequenceConverterTest {
+
+  @Test
+  void convertCodePointIfRequired_throwsExceptionWhenConverterResultsAreInvalid() {
+    final var converter = new CodePointToCodePointSequenceConverter(null, null);
+    final Converter.ConverterResults someConverterResults = new Converter.ConverterResults() {
+      @Override
+      public int getConvertFromIndex() {
+        return 0;
+      }
+
+      @Override
+      public int[] getConvertToCodePointSequence() {
+        return null;
+      }
+    };
+
+    assertThatThrownBy(() -> converter.convertCodePointIfRequired('a', 0, someConverterResults))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("Invalid argument - 'converterResults' must be of type");
+  }
 
   @ParameterizedTest
   @CsvSource(textBlock = """

@@ -17,11 +17,23 @@ package org.typefactory.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.typefactory.TypeParser;
 
 class TypeParser_ConvertCharSequenceTest extends AbstractTypeParserTest {
+
+  @Test
+  void should_reuse_sequence_conversion_ending_in_forbidden_whitespace() {
+    final TypeParser typeParser = TypeParser.builder()
+        .forbidWhitespace()
+        .convertCharSequence("a ", "b")
+        .acceptLettersAtoZ()
+        .build();
+
+    assertThat(typeParser.parseToString("a ")).isEqualTo("b");
+  }
 
   @ParameterizedTest
   @CsvSource(value = {

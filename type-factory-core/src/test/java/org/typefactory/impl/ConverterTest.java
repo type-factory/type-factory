@@ -41,7 +41,7 @@ class ConverterTest {
       1            | 1          | 2
       a            | a          | b
       """, delimiter = '|', useHeadersInDisplayName = true)
-  void codePointConversionIsRequired_returnsAsExpected(
+  void convertCodePointIfRequired_setsConversionResultsAsExpected(
       final char convertFrom, final char convertTo, final char codePointNotRequiringConversion) {
 
     final Converter converter = Converter.builder()
@@ -50,11 +50,11 @@ class ConverterTest {
 
     final ConverterResults converterResults = converter.createConverterResults();
 
-    assertThat(converter.codePointConversionIsRequired(convertFrom, 0, converterResults)).isTrue();
-    assertThat(converter.codePointConversionIsRequired(codePointNotRequiringConversion, 0, converterResults)).isFalse();
+    converter.convertCodePointIfRequired(convertFrom, 0, converterResults);
+    assertThat(converterResults.getConvertToCodePointSequence()).containsExactly(convertTo);
 
-    assertThat(converter.codePointConversionIsNotRequired(convertFrom, 0, converterResults)).isFalse();
-    assertThat(converter.codePointConversionIsNotRequired(codePointNotRequiringConversion, 0, converterResults)).isTrue();
+    converter.convertCodePointIfRequired(codePointNotRequiringConversion, 0, converterResults);
+    assertThat(converterResults.getConvertToCodePointSequence()).isNull();
   }
 
   @ParameterizedTest
@@ -494,9 +494,10 @@ class ConverterTest {
     for (int i = 0; i < codePoints.length; ++i) {
       int codePoint = codePoints[i];
       s.appendCodePoint(codePoint);
-      if (converter.codePointConversionIsRequired(codePoint, s.length() - 1, converterResults)) {
+      converter.convertCodePointIfRequired(codePoint, s.length() - 1, converterResults);
+      final int[] toCodePointSequence = converterResults.getConvertToCodePointSequence();
+      if (toCodePointSequence != null) {
         s.setLength(converterResults.getConvertFromIndex());
-        final int[] toCodePointSequence = converterResults.getConvertToCodePointSequence();
         for (int j = 0; j < toCodePointSequence.length; ++j) {
           s.appendCodePoint(toCodePointSequence[j]);
         }
