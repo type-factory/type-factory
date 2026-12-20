@@ -312,6 +312,7 @@ public class CldrResourceBundleClassGenerator {
           
           import java.util.MissingResourceException;
           import java.util.ResourceBundle;
+          import java.util.regex.Pattern;
           import javax.annotation.processing.Generated;
           import org.junit.jupiter.api.Test;
           import org.junit.jupiter.params.ParameterizedTest;
@@ -462,7 +463,69 @@ public class CldrResourceBundleClassGenerator {
                             .containsCodePoint(validFromCodePoint + (validToCodePoint - validFromCodePoint) / 2);
                       }
                     
-                    """, resourceBundleClassName))
+                      @Test
+                      void getStandardSubset_toString_returnsExpectedValue() {
+                        final var expected = "%s";
+                        final var actual = new %s().getStandardSubset().toString();
+                        assertThat(actual).isEqualTo(expected);
+                      }
+                    
+                      @Test
+                      void getStandardSubset_toPattern_returnsExpectedValue() {
+                        final var expected = "%s";
+                        final var actual = new %s().getStandardSubset().toPattern();
+                        assertThat(actual).isEqualTo(expected);
+                        assertThatNoException().isThrownBy(() -> Pattern.compile(actual));
+                      }
+                      
+                      @Test
+                      void getStandardSubet_matchesContentsOfUnicodeSet() {
+                    
+                        final var subset = new %s().getStandardSubset();
+                    
+                        final var icu4jLocale = com.ibm.icu.util.ULocale.forLanguageTag("%s");
+                        final var icu4jLocaleData = com.ibm.icu.util.LocaleData.getInstance(icu4jLocale);
+                        final var icu4jStandardSubset = icu4jLocaleData.getExemplarSet(
+                            com.ibm.icu.text.UnicodeSet.ADD_CASE_MAPPINGS,
+                            com.ibm.icu.util.LocaleData.ES_STANDARD);
+                    
+                        final var subsetRangesIter = subset.ranges().iterator();
+                        final var icu4jRangesIter = icu4jStandardSubset.ranges().iterator();
+                    
+                        assertThat(subsetRangesIter.hasNext()).isEqualTo(icu4jRangesIter.hasNext());
+                        while (subsetRangesIter.hasNext() && icu4jRangesIter.hasNext()) {
+                          final var subsetRange = subsetRangesIter.next();
+                          final var icu4jRange = icu4jRangesIter.next();
+                          assertThat(subsetRange.inclusiveFrom).isEqualTo(icu4jRange.codepoint);
+                          assertThat(subsetRange.inclusiveTo).isEqualTo(icu4jRange.codepointEnd);
+                        }
+                        assertThat(subsetRangesIter.hasNext()).isEqualTo(icu4jRangesIter.hasNext());
+                    
+                        final var subsetStringsIter = subset.strings().iterator();
+                        final var icu4jStringsIter = icu4jStandardSubset.strings().iterator();
+                    
+                        assertThat(subsetStringsIter.hasNext()).isEqualTo(icu4jStringsIter.hasNext());
+                        while (subsetStringsIter.hasNext() && icu4jStringsIter.hasNext()) {
+                          final var subsetString = subsetStringsIter.next();
+                          final var icu4jString = icu4jStringsIter.next();
+                          assertThat(subsetString).isEqualTo(icu4jString);
+                          assertThat(subsetString).isEqualTo(icu4jString);
+                        }
+                        assertThat(subsetStringsIter.hasNext()).isEqualTo(icu4jStringsIter.hasNext());
+                      }
+                    
+                    """,
+                    resourceBundleClassName,
+                    standardCharactersSubset.get().toString()
+                        .replaceAll("\\\\", "\\\\\\\\")
+                        .replaceAll("\\\"", "\\\\\\\""),
+                    resourceBundleClassName,
+                    standardCharactersSubset.get().toPattern()
+                        .replaceAll("\\\\", "\\\\\\\\")
+                        .replaceAll("\\\"", "\\\\\\\""),
+                    resourceBundleClassName,
+                    resourceBundleClassName,
+                    resourceBundleClassName))
                 .appendNewline())
         .when(auxiliaryCharactersSubset.isPresent() && auxiliaryCharactersSubset.get().isNotEmpty(), sf1 ->
             sf1.append(String.format("""
@@ -493,7 +556,31 @@ public class CldrResourceBundleClassGenerator {
                             .containsCodePoint(validFromCodePoint + (validToCodePoint - validFromCodePoint) / 2);
                       }
                     
-                    """, resourceBundleClassName))
+                      @Test
+                      void getAuxiliarySubset_toString_returnsExpectedValue() {
+                        final var expected = "%s";
+                        final var actual = new %s().getAuxiliarySubset().toString();
+                        assertThat(actual).isEqualTo(expected);
+                      }
+                    
+                      @Test
+                      void getAuxiliarySubset_toPattern_returnsExpectedValue() {
+                        final var expected = "%s";
+                        final var actual = new %s().getAuxiliarySubset().toPattern();
+                        assertThat(actual).isEqualTo(expected);
+                        assertThatNoException().isThrownBy(() -> Pattern.compile(actual));
+                      }
+                    
+                    """, 
+                    resourceBundleClassName,
+                    auxiliaryCharactersSubset.get().toString()
+                        .replaceAll("\\\\", "\\\\\\\\")
+                        .replaceAll("\\\"", "\\\\\\\""),
+                    resourceBundleClassName,
+                    auxiliaryCharactersSubset.get().toPattern()
+                        .replaceAll("\\\\", "\\\\\\\\")
+                        .replaceAll("\\\"", "\\\\\\\""),
+                    resourceBundleClassName))
                 .appendNewline())
         .when(punctuationCharactersSubset.isPresent() && punctuationCharactersSubset.get().isNotEmpty(), sf1 ->
             sf1.append(String.format("""
@@ -524,7 +611,31 @@ public class CldrResourceBundleClassGenerator {
                             .containsCodePoint(validFromCodePoint + (validToCodePoint - validFromCodePoint) / 2);
                       }
                     
-                    """, resourceBundleClassName))
+                      @Test
+                      void getPunctuationSubset_toString_returnsExpectedValue() {
+                        final var expected = "%s";
+                        final var actual = new %s().getPunctuationSubset().toString();
+                        assertThat(actual).isEqualTo(expected);
+                      }
+                    
+                      @Test
+                      void getPunctuationSubset_toPattern_returnsExpectedValue() {
+                        final var expected = "%s";
+                        final var actual = new %s().getPunctuationSubset().toPattern();
+                        assertThat(actual).isEqualTo(expected);
+                        assertThatNoException().isThrownBy(() -> Pattern.compile(actual));
+                      }
+                    
+                    """, 
+                    resourceBundleClassName,
+                    punctuationCharactersSubset.get().toString()
+                        .replaceAll("\\\\", "\\\\\\\\")
+                        .replaceAll("\\\"", "\\\\\\\""),
+                    resourceBundleClassName,
+                    punctuationCharactersSubset.get().toPattern()
+                        .replaceAll("\\\\", "\\\\\\\\")
+                        .replaceAll("\\\"", "\\\\\\\""),
+                    resourceBundleClassName))
                 .appendNewline())
         .when(decimalDigitsCharactersSubset.isPresent() && decimalDigitsCharactersSubset.get().isNotEmpty(), sf1 ->
             sf1.append(String.format("""
@@ -555,7 +666,31 @@ public class CldrResourceBundleClassGenerator {
                             .containsCodePoint(validFromCodePoint + (validToCodePoint - validFromCodePoint) / 2);
                       }
                     
-                    """, resourceBundleClassName))
+                      @Test
+                      void getDecimalDigitsSubset_toString_returnsExpectedValue() {
+                        final var expected = "%s";
+                        final var actual = new %s().getDecimalDigitsSubset().toString();
+                        assertThat(actual).isEqualTo(expected);
+                      }
+                    
+                      @Test
+                      void getDecimalDigitsSubset_toPattern_returnsExpectedValue() {
+                        final var expected = "%s";
+                        final var actual = new %s().getDecimalDigitsSubset().toPattern();
+                        assertThat(actual).isEqualTo(expected);
+                        assertThatNoException().isThrownBy(() -> Pattern.compile(actual));
+                      }
+                    
+                    """, 
+                    resourceBundleClassName,
+                    decimalDigitsCharactersSubset.get().toString()
+                        .replaceAll("\\\\", "\\\\\\\\")
+                        .replaceAll("\\\"", "\\\\\\\""),
+                    resourceBundleClassName,
+                    decimalDigitsCharactersSubset.get().toPattern()
+                        .replaceAll("\\\\", "\\\\\\\\")
+                        .replaceAll("\\\"", "\\\\\\\""),
+                    resourceBundleClassName))
                 .appendNewline())
         .append('}')
         .appendNewline();
@@ -626,14 +761,15 @@ public class CldrResourceBundleClassGenerator {
     }
 
     final var subsetWrapper = optionalSubsetWrapper.get();
+    final var codePointSubset = subsetWrapper.getCodePointSubset();
 
-    if (subsetWrapper.isEmpty()) {
+    if (codePointSubset.isEmpty()) {
       return sf -> appendEmptySubset().accept(sf);
-    } else if (subsetWrapper instanceof RangedSubsetWrapper rangedSubsetWrapper) {
+    } else if (codePointSubset instanceof RangedSubsetWrapper rangedSubsetWrapper) {
       return sf -> appendRangedSubset(locale, rangedSubsetWrapper).accept(sf);
-    } else if (subsetWrapper instanceof HashedRangedSubsetWrapper hashedRangedSubsetWrapper) {
+    } else if (codePointSubset instanceof HashedRangedSubsetWrapper hashedRangedSubsetWrapper) {
       return sf -> appendHashedBlockRangedSubset(hashedRangedSubsetWrapper).accept(sf);
-    } else if (subsetWrapper instanceof OptimalHashedRangedSubsetWrapper optimalHashedRangedSubsetWrapper) {
+    } else if (codePointSubset instanceof OptimalHashedRangedSubsetWrapper optimalHashedRangedSubsetWrapper) {
       return sf -> appendOptimalHashedBlockRangedSubset(optimalHashedRangedSubsetWrapper).accept(sf);
     } else {
       return sf -> {

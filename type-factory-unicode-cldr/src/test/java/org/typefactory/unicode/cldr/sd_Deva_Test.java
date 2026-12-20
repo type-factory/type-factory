@@ -21,6 +21,7 @@ import static org.typefactory.assertions.TypeFactoryAssertions.assertThatNoExcep
 
 import java.util.MissingResourceException;
 import java.util.ResourceBundle;
+import java.util.regex.Pattern;
 import javax.annotation.processing.Generated;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -154,6 +155,57 @@ class sd_Deva_Test extends sd_Test {
         .containsCodePoint(validFromCodePoint + (validToCodePoint - validFromCodePoint) / 2);
   }
 
+  @Test
+  void getStandardSubset_toString_returnsExpectedValue() {
+    final var expected = "[ंअ-ऊएऐओ-नप-रलव-ह ़ ा-ॅ े-ॉ ो-्ॻॼॾॿ]";
+    final var actual = new sd_Deva().getStandardSubset().toString();
+    assertThat(actual).isEqualTo(expected);
+  }
+
+  @Test
+  void getStandardSubset_toPattern_returnsExpectedValue() {
+    final var expected = "[\\u0902अ-ऊएऐओ-नप-रलव-ह\\u093c\\u093e-\\u0945\\u0947-\\u0949\\u094b-\\u094dॻॼॾॿ]";
+    final var actual = new sd_Deva().getStandardSubset().toPattern();
+    assertThat(actual).isEqualTo(expected);
+    assertThatNoException().isThrownBy(() -> Pattern.compile(actual));
+  }
+
+  @Test
+  void getStandardSubet_matchesContentsOfUnicodeSet() {
+
+    final var subset = new sd_Deva().getStandardSubset();
+
+    final var icu4jLocale = com.ibm.icu.util.ULocale.forLanguageTag("sd_Deva");
+    final var icu4jLocaleData = com.ibm.icu.util.LocaleData.getInstance(icu4jLocale);
+    final var icu4jStandardSubset = icu4jLocaleData.getExemplarSet(
+        com.ibm.icu.text.UnicodeSet.ADD_CASE_MAPPINGS,
+        com.ibm.icu.util.LocaleData.ES_STANDARD);
+
+    final var subsetRangesIter = subset.ranges().iterator();
+    final var icu4jRangesIter = icu4jStandardSubset.ranges().iterator();
+
+    assertThat(subsetRangesIter.hasNext()).isEqualTo(icu4jRangesIter.hasNext());
+    while (subsetRangesIter.hasNext() && icu4jRangesIter.hasNext()) {
+      final var subsetRange = subsetRangesIter.next();
+      final var icu4jRange = icu4jRangesIter.next();
+      assertThat(subsetRange.inclusiveFrom).isEqualTo(icu4jRange.codepoint);
+      assertThat(subsetRange.inclusiveTo).isEqualTo(icu4jRange.codepointEnd);
+    }
+    assertThat(subsetRangesIter.hasNext()).isEqualTo(icu4jRangesIter.hasNext());
+
+    final var subsetStringsIter = subset.strings().iterator();
+    final var icu4jStringsIter = icu4jStandardSubset.strings().iterator();
+
+    assertThat(subsetStringsIter.hasNext()).isEqualTo(icu4jStringsIter.hasNext());
+    while (subsetStringsIter.hasNext() && icu4jStringsIter.hasNext()) {
+      final var subsetString = subsetStringsIter.next();
+      final var icu4jString = icu4jStringsIter.next();
+      assertThat(subsetString).isEqualTo(icu4jString);
+      assertThat(subsetString).isEqualTo(icu4jString);
+    }
+    assertThat(subsetStringsIter.hasNext()).isEqualTo(icu4jStringsIter.hasNext());
+  }
+
 
   @ParameterizedTest
   @CsvSource(delimiter = '|', useHeadersInDisplayName = true, textBlock = """
@@ -170,6 +222,21 @@ class sd_Deva_Test extends sd_Test {
         .containsCodePoint(validFromCodePoint)
         .containsCodePoint(validToCodePoint)
         .containsCodePoint(validFromCodePoint + (validToCodePoint - validFromCodePoint) / 2);
+  }
+
+  @Test
+  void getAuxiliarySubset_toString_returnsExpectedValue() {
+    final var expected = "[\\u200c\\u200d]";
+    final var actual = new sd_Deva().getAuxiliarySubset().toString();
+    assertThat(actual).isEqualTo(expected);
+  }
+
+  @Test
+  void getAuxiliarySubset_toPattern_returnsExpectedValue() {
+    final var expected = "[\\u200c\\u200d]";
+    final var actual = new sd_Deva().getAuxiliarySubset().toPattern();
+    assertThat(actual).isEqualTo(expected);
+    assertThatNoException().isThrownBy(() -> Pattern.compile(actual));
   }
 
 
@@ -202,6 +269,21 @@ class sd_Deva_Test extends sd_Test {
         .containsCodePoint(validFromCodePoint)
         .containsCodePoint(validToCodePoint)
         .containsCodePoint(validFromCodePoint + (validToCodePoint - validFromCodePoint) / 2);
+  }
+
+  @Test
+  void getPunctuationSubset_toString_returnsExpectedValue() {
+    final var expected = "[!-#&-*,-/:;?@[]§‐‑–—‘’“”†‡…′″]";
+    final var actual = new sd_Deva().getPunctuationSubset().toString();
+    assertThat(actual).isEqualTo(expected);
+  }
+
+  @Test
+  void getPunctuationSubset_toPattern_returnsExpectedValue() {
+    final var expected = "[!-#&-\\*,-/:;\\?@\\[\\]§‐‑–—‘’“”†‡…′″]";
+    final var actual = new sd_Deva().getPunctuationSubset().toPattern();
+    assertThat(actual).isEqualTo(expected);
+    assertThatNoException().isThrownBy(() -> Pattern.compile(actual));
   }
 
 

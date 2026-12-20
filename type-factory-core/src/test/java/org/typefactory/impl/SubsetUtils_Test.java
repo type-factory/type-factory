@@ -175,60 +175,45 @@ class SubsetUtils_Test {
   }
 
   @Test
-  void defaultIfNullOrEmpty_returnsAsExpectedForCharArray() {
+  void copyArrayConvertingNullToEmpty_returnsAsExpectedForCharArray() {
 
     final char[] nullArray = null;
     final char[] emptyArray = new char[0];
     final char[] sampleArray = new char[]{'A', 'B'};
 
-    assertThat(SubsetUtils.defaultIfNullOrEmpty(nullArray, null)).isNull();
-    assertThat(SubsetUtils.defaultIfNullOrEmpty(nullArray, EMPTY_CHAR_ARRAY)).isSameAs(EMPTY_CHAR_ARRAY);
-    assertThat(SubsetUtils.defaultIfNullOrEmpty(nullArray, sampleArray)).isSameAs(sampleArray);
-
-    assertThat(SubsetUtils.defaultIfNullOrEmpty(emptyArray, null)).isNull();
-    assertThat(SubsetUtils.defaultIfNullOrEmpty(emptyArray, EMPTY_CHAR_ARRAY)).isSameAs(EMPTY_CHAR_ARRAY);
-    assertThat(SubsetUtils.defaultIfNullOrEmpty(emptyArray, sampleArray)).isSameAs(sampleArray);
-
-    assertThat(SubsetUtils.defaultIfNullOrEmpty(sampleArray, null)).isSameAs(sampleArray);
-    assertThat(SubsetUtils.defaultIfNullOrEmpty(sampleArray, EMPTY_CHAR_ARRAY)).isSameAs(sampleArray);
+    assertThat(SubsetUtils.copyArrayConvertingNullToEmpty(nullArray)).isSameAs(EMPTY_CHAR_ARRAY);
+    assertThat(SubsetUtils.copyArrayConvertingNullToEmpty(emptyArray)).isSameAs(EMPTY_CHAR_ARRAY);
+    assertThat(SubsetUtils.copyArrayConvertingNullToEmpty(sampleArray))
+        .isNotSameAs(sampleArray)
+        .containsExactly(sampleArray);
   }
 
   @Test
-  void defaultIfNullOrEmpty_returnsAsExpectedForIntArray() {
+  void copyArrayConvertingNullToEmpty_returnsAsExpectedForIntArray() {
 
     final int[] nullArray = null;
     final int[] emptyArray = new int[0];
     final int[] sampleArray = new int[]{'A', 'B'};
 
-    assertThat(SubsetUtils.defaultIfNullOrEmpty(nullArray, null)).isNull();
-    assertThat(SubsetUtils.defaultIfNullOrEmpty(nullArray, EMPTY_INT_ARRAY)).isSameAs(EMPTY_INT_ARRAY);
-    assertThat(SubsetUtils.defaultIfNullOrEmpty(nullArray, sampleArray)).isSameAs(sampleArray);
-
-    assertThat(SubsetUtils.defaultIfNullOrEmpty(emptyArray, null)).isNull();
-    assertThat(SubsetUtils.defaultIfNullOrEmpty(emptyArray, EMPTY_INT_ARRAY)).isSameAs(EMPTY_INT_ARRAY);
-    assertThat(SubsetUtils.defaultIfNullOrEmpty(emptyArray, sampleArray)).isSameAs(sampleArray);
-
-    assertThat(SubsetUtils.defaultIfNullOrEmpty(sampleArray, null)).isSameAs(sampleArray);
-    assertThat(SubsetUtils.defaultIfNullOrEmpty(sampleArray, EMPTY_INT_ARRAY)).isSameAs(sampleArray);
+    assertThat(SubsetUtils.copyArrayConvertingNullToEmpty(nullArray)).isSameAs(EMPTY_INT_ARRAY);
+    assertThat(SubsetUtils.copyArrayConvertingNullToEmpty(emptyArray)).isSameAs(EMPTY_INT_ARRAY);
+    assertThat(SubsetUtils.copyArrayConvertingNullToEmpty(sampleArray))
+        .isNotSameAs(sampleArray)
+        .containsExactly(sampleArray);
   }
 
   @Test
-  void defaultIfNullOrEmpty_returnsAsExpectedForLongArray() {
+  void copyArrayConvertingNullToEmpty_returnsAsExpectedForLongArray() {
 
     final long[] nullArray = null;
     final long[] emptyArray = new long[0];
     final long[] sampleArray = new long[]{'A', 'B'};
 
-    assertThat(SubsetUtils.defaultIfNullOrEmpty(nullArray, null)).isNull();
-    assertThat(SubsetUtils.defaultIfNullOrEmpty(nullArray, EMPTY_LONG_ARRAY)).isSameAs(EMPTY_LONG_ARRAY);
-    assertThat(SubsetUtils.defaultIfNullOrEmpty(nullArray, sampleArray)).isSameAs(sampleArray);
-
-    assertThat(SubsetUtils.defaultIfNullOrEmpty(emptyArray, null)).isNull();
-    assertThat(SubsetUtils.defaultIfNullOrEmpty(emptyArray, EMPTY_LONG_ARRAY)).isSameAs(EMPTY_LONG_ARRAY);
-    assertThat(SubsetUtils.defaultIfNullOrEmpty(emptyArray, sampleArray)).isSameAs(sampleArray);
-
-    assertThat(SubsetUtils.defaultIfNullOrEmpty(sampleArray, null)).isSameAs(sampleArray);
-    assertThat(SubsetUtils.defaultIfNullOrEmpty(sampleArray, EMPTY_LONG_ARRAY)).isSameAs(sampleArray);
+    assertThat(SubsetUtils.copyArrayConvertingNullToEmpty(nullArray)).isSameAs(EMPTY_LONG_ARRAY);
+    assertThat(SubsetUtils.copyArrayConvertingNullToEmpty(emptyArray)).isSameAs(EMPTY_LONG_ARRAY);
+    assertThat(SubsetUtils.copyArrayConvertingNullToEmpty(sampleArray))
+        .isNotSameAs(sampleArray)
+        .containsExactly(sampleArray);
   }
 
   @Test

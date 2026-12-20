@@ -21,6 +21,7 @@ import static org.typefactory.assertions.TypeFactoryAssertions.assertThatNoExcep
 
 import java.util.MissingResourceException;
 import java.util.ResourceBundle;
+import java.util.regex.Pattern;
 import javax.annotation.processing.Generated;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -152,11 +153,61 @@ class ku_Test extends root_Test {
         .containsCodePoint(validFromCodePoint + (validToCodePoint - validFromCodePoint) / 2);
   }
 
+  @Test
+  void getStandardSubset_toString_returnsExpectedValue() {
+    final var expected = "[A-Za-zÇÊÎÛçêîûŞş]";
+    final var actual = new ku().getStandardSubset().toString();
+    assertThat(actual).isEqualTo(expected);
+  }
+
+  @Test
+  void getStandardSubset_toPattern_returnsExpectedValue() {
+    final var expected = "[A-Za-zÇÊÎÛçêîûŞş]";
+    final var actual = new ku().getStandardSubset().toPattern();
+    assertThat(actual).isEqualTo(expected);
+    assertThatNoException().isThrownBy(() -> Pattern.compile(actual));
+  }
+
+  @Test
+  void getStandardSubet_matchesContentsOfUnicodeSet() {
+
+    final var subset = new ku().getStandardSubset();
+
+    final var icu4jLocale = com.ibm.icu.util.ULocale.forLanguageTag("ku");
+    final var icu4jLocaleData = com.ibm.icu.util.LocaleData.getInstance(icu4jLocale);
+    final var icu4jStandardSubset = icu4jLocaleData.getExemplarSet(
+        com.ibm.icu.text.UnicodeSet.ADD_CASE_MAPPINGS,
+        com.ibm.icu.util.LocaleData.ES_STANDARD);
+
+    final var subsetRangesIter = subset.ranges().iterator();
+    final var icu4jRangesIter = icu4jStandardSubset.ranges().iterator();
+
+    assertThat(subsetRangesIter.hasNext()).isEqualTo(icu4jRangesIter.hasNext());
+    while (subsetRangesIter.hasNext() && icu4jRangesIter.hasNext()) {
+      final var subsetRange = subsetRangesIter.next();
+      final var icu4jRange = icu4jRangesIter.next();
+      assertThat(subsetRange.inclusiveFrom).isEqualTo(icu4jRange.codepoint);
+      assertThat(subsetRange.inclusiveTo).isEqualTo(icu4jRange.codepointEnd);
+    }
+    assertThat(subsetRangesIter.hasNext()).isEqualTo(icu4jRangesIter.hasNext());
+
+    final var subsetStringsIter = subset.strings().iterator();
+    final var icu4jStringsIter = icu4jStandardSubset.strings().iterator();
+
+    assertThat(subsetStringsIter.hasNext()).isEqualTo(icu4jStringsIter.hasNext());
+    while (subsetStringsIter.hasNext() && icu4jStringsIter.hasNext()) {
+      final var subsetString = subsetStringsIter.next();
+      final var icu4jString = icu4jStringsIter.next();
+      assertThat(subsetString).isEqualTo(icu4jString);
+      assertThat(subsetString).isEqualTo(icu4jString);
+    }
+    assertThat(subsetStringsIter.hasNext()).isEqualTo(icu4jStringsIter.hasNext());
+  }
+
 
   @ParameterizedTest
   @CsvSource(delimiter = '|', useHeadersInDisplayName = true, textBlock = """
       VALID_FROM | VALID_TO
-      0x000053   | 0x000053
       0x0000c0   | 0x0000c6
       0x0000c8   | 0x0000c9
       0x0000cb   | 0x0000cd
@@ -190,6 +241,21 @@ class ku_Test extends root_Test {
         .containsCodePoint(validFromCodePoint + (validToCodePoint - validFromCodePoint) / 2);
   }
 
+  @Test
+  void getAuxiliarySubset_toString_returnsExpectedValue() {
+    final var expected = "[À-ÆÈÉË-ÍÏÑ-ÔØ-Úß-æèéë-íïñ-ôø-úÿĀ-ăĒ-ĕĪ-ĭŌ-ŏŒœŪ-ŭŸ]|SS";
+    final var actual = new ku().getAuxiliarySubset().toString();
+    assertThat(actual).isEqualTo(expected);
+  }
+
+  @Test
+  void getAuxiliarySubset_toPattern_returnsExpectedValue() {
+    final var expected = "[À-ÆÈÉË-ÍÏÑ-ÔØ-Úß-æèéë-íïñ-ôø-úÿĀ-ăĒ-ĕĪ-ĭŌ-ŏŒœŪ-ŭŸ]|SS";
+    final var actual = new ku().getAuxiliarySubset().toPattern();
+    assertThat(actual).isEqualTo(expected);
+    assertThatNoException().isThrownBy(() -> Pattern.compile(actual));
+  }
+
 
   @ParameterizedTest
   @CsvSource(delimiter = '|', useHeadersInDisplayName = true, textBlock = """
@@ -220,6 +286,21 @@ class ku_Test extends root_Test {
         .containsCodePoint(validFromCodePoint)
         .containsCodePoint(validToCodePoint)
         .containsCodePoint(validFromCodePoint + (validToCodePoint - validFromCodePoint) / 2);
+  }
+
+  @Test
+  void getPunctuationSubset_toString_returnsExpectedValue() {
+    final var expected = "[!-#&-*,-/:;?@[]§‐‑–—‘’“”†‡…′″]";
+    final var actual = new ku().getPunctuationSubset().toString();
+    assertThat(actual).isEqualTo(expected);
+  }
+
+  @Test
+  void getPunctuationSubset_toPattern_returnsExpectedValue() {
+    final var expected = "[!-#&-\\*,-/:;\\?@\\[\\]§‐‑–—‘’“”†‡…′″]";
+    final var actual = new ku().getPunctuationSubset().toPattern();
+    assertThat(actual).isEqualTo(expected);
+    assertThatNoException().isThrownBy(() -> Pattern.compile(actual));
   }
 
 
