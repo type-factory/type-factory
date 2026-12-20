@@ -479,7 +479,7 @@ final class TypeParserImpl implements TypeParser {
     while (endIndex >= 0 && isWhitespace(codePoints[endIndex])) {
       --endIndex;
     }
-    return ++endIndex;
+    return endIndex + 1;
   }
 
   /**
