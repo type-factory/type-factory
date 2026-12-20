@@ -250,10 +250,13 @@ final class TypeParserImpl implements TypeParser {
         continue;
       }
 
+      boolean codePointConversionWasChecked = false;
+      int codePointConversionWasCheckedFor = -1;
+
       if (Character.isWhitespace(codePoint)) {
         switch (whiteSpace) {
           case FORBID_WHITESPACE:
-            if (converter == null || converter.codePointConversionIsNotRequired(codePoint, targetIndex, converterResults)) {
+            if (converter == null) {
               final int currentCodePoint = codePoint;
               codePoint = handleInvalidCodePoints(
                   parseResult,
@@ -263,6 +266,22 @@ final class TypeParserImpl implements TypeParser {
               if (skipCodePointDueToRemoval(codePoint)) {
                 ++sourceIndex;
                 continue;
+              }
+            } else {
+              converter.convertCodePointIfRequired(codePoint, targetIndex, converterResults);
+              codePointConversionWasChecked = true;
+              codePointConversionWasCheckedFor = codePoint;
+              if (converterResults.getConvertToCodePointSequence() == null) {
+                final int currentCodePoint = codePoint;
+                codePoint = handleInvalidCodePoints(
+                    parseResult,
+                    invalidCharactersAction,
+                    codePoint,
+                    () -> ExceptionUtils.forInvalidCodePoint(messageCode, targetTypeClass, source, currentCodePoint));
+                if (skipCodePointDueToRemoval(codePoint)) {
+                  ++sourceIndex;
+                  continue;
+                }
               }
             }
             break;
@@ -304,13 +323,19 @@ final class TypeParserImpl implements TypeParser {
         }
       }
 
-      if (converter != null && converter.codePointConversionIsRequired(codePoint, targetIndex, converterResults)) {
-        targetIndex = converterResults.getConvertFromIndex();
+      if (converter != null) {
+        if (!codePointConversionWasChecked || codePoint != codePointConversionWasCheckedFor) {
+          converter.convertCodePointIfRequired(codePoint, targetIndex, converterResults);
+        }
         toCodePoints = converterResults.getConvertToCodePointSequence();
-        if (toCodePoints == null) {
-          toCodePoints = Constants.EMPTY_INT_ARRAY;
-        } else if (toCodePoints.length == 0 && (targetIndex > 0 && Character.isWhitespace(target[targetIndex - 1]))) {
-          codePointWasWhitespace = true;
+        if (toCodePoints != null) {
+          targetIndex = converterResults.getConvertFromIndex();
+          if (toCodePoints.length == 0 && (targetIndex > 0 && Character.isWhitespace(target[targetIndex - 1]))) {
+            codePointWasWhitespace = true;
+          }
+        } else {
+          reusableSingleCodePointArray[0] = codePoint;
+          toCodePoints = reusableSingleCodePointArray;
         }
       } else {
         reusableSingleCodePointArray[0] = codePoint;

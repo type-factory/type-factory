@@ -68,33 +68,33 @@ class CodePointSequenceToCodePointSequenceConverterTest {
   }
 
   @Test
-  void codePointConversionIsRequired_ShouldReturnTrue_WhenConversionIsIsRequired() {
+  void convertCodePointIfRequired_setsConversionResultsWhenConversionExists() {
     final var rootTreeNode = new RootTreeNode();
     rootTreeNode.add("a".codePoints().toArray(), "b".codePoints().toArray());
     final var converter = new CodePointSequenceToCodePointSequenceConverter(rootTreeNode, categoryToCodePointSequence);
     final ConverterResults results = converter.createConverterResults();
-    final boolean result = converter.codePointConversionIsRequired('a', 0, results);
-    assertThat(result).isTrue();
+    converter.convertCodePointIfRequired('a', 0, results);
     assertThat(results.getConvertFromIndex()).isZero();
     assertThat(results.getConvertToCodePointSequence()).containsExactly('b');
   }
 
   @Test
-  void codePointConversionIsRequired_ShouldReturnFalse_WhenConversionIsNotIsRequired() {
+  void convertCodePointIfRequired_clearsConversionSequenceWhenNoConversionExists() {
     final var rootTreeNode = new RootTreeNode();
     rootTreeNode.add("a".codePoints().toArray(), "b".codePoints().toArray());
     final var converter = new CodePointSequenceToCodePointSequenceConverter(rootTreeNode, categoryToCodePointSequence);
     final ConverterResults results = converter.createConverterResults();
-    final boolean result = converter.codePointConversionIsRequired('c', 0, results);
-    assertThat(result).isFalse();
+    converter.convertCodePointIfRequired('a', 0, results);
+    converter.convertCodePointIfRequired('c', 0, results);
+    assertThat(results.getConvertToCodePointSequence()).isNull();
   }
 
   @Test
-  void codePointConversionIsRequired_ShouldThrowException_WhenInvalidConverterResults() {
+  void convertCodePointIfRequired_throwsExceptionWhenConverterResultsAreInvalid() {
     final var rootTreeNode = new RootTreeNode();
     final var converter = new CodePointSequenceToCodePointSequenceConverter(rootTreeNode, categoryToCodePointSequence);
     final var someConverterResults = new SomeConverterResults();
-    assertThatThrownBy(() -> converter.codePointConversionIsRequired('a', 0, someConverterResults))
+    assertThatThrownBy(() -> converter.convertCodePointIfRequired('a', 0, someConverterResults))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("Invalid argument - 'converterResults' must be of type");
   }
@@ -112,7 +112,7 @@ class CodePointSequenceToCodePointSequenceConverterTest {
       DECIMAL_DIGIT_NUMBER | a     | false               |
       DECIMAL_DIGIT_NUMBER | 1     | true                | x
       """)
-  void codePointConversionIsRequired_ShouldReturnTrue_WhenCategoryConversionIsIsRequired(
+  void convertCodePointIfRequired_setsCategoryConversionResultsAsExpected(
       final Category category, final char value, final boolean requiresConversion, final String convertToCodePointSequence) {
 
     categoryToCodePointSequence = new PrimitiveHashMapOfIntKeyToIntArrayValue();
@@ -121,11 +121,12 @@ class CodePointSequenceToCodePointSequenceConverterTest {
     }
     final var converter = new CodePointSequenceToCodePointSequenceConverter(new RootTreeNode(), categoryToCodePointSequence);
     final ConverterResults results = converter.createConverterResults();
-    final boolean result = converter.codePointConversionIsRequired(value, 0, results);
-    assertThat(result).isEqualTo(requiresConversion);
+    converter.convertCodePointIfRequired(value, 0, results);
     if (requiresConversion) {
       assertThat(results.getConvertFromIndex()).isZero();
       assertThat(results.getConvertToCodePointSequence()).containsExactly(convertToCodePointSequence.codePoints().toArray());
+    } else {
+      assertThat(results.getConvertToCodePointSequence()).isNull();
     }
   }
 

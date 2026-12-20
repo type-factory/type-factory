@@ -81,25 +81,16 @@ final class CodePointSequenceToCodePointSequenceConverter implements Converter {
     return maxConvertedLength;
   }
 
-  /**
-   * Will return {@code true} if a conversion is required with the conversion information set into the {@code converterResults} object that was passed
-   * in as an argument.
-   *
-   * @param currentCodePoint the current code-point being parsed
-   * @param currentIndex the current index of the code-point being parsed in the character sequence
-   * @param converterResults the {@link ConverterResults} object that will receive the conversion information if a conversion is required.
-   * @return {@code true} if a conversion is required with the conversion information set into the {@code converterResults} object that was passed in
-   * as an argument.
-   */
-  public boolean codePointConversionIsRequired(final int currentCodePoint, final int currentIndex, final ConverterResults converterResults) {
+  public void convertCodePointIfRequired(final int currentCodePoint, final int currentIndex, final ConverterResults converterResults) {
     if (converterResults instanceof ConverterResultsImpl converterResultsImpl) {
-      return codePointConversionIsRequired(currentCodePoint, currentIndex, converterResultsImpl);
+      convertCodePointIfRequired(currentCodePoint, currentIndex, converterResultsImpl);
+      return;
     }
     throw new IllegalArgumentException("Invalid argument - 'converterResults' must be of type " + ConverterResultsImpl.class.getName());
   }
 
-  private boolean codePointConversionIsRequired(final int currentCodePoint, final int currentIndex, final ConverterResultsImpl converterResults) {
-    boolean result = false;
+  private void convertCodePointIfRequired(final int currentCodePoint, final int currentIndex, final ConverterResultsImpl converterResults) {
+    converterResults.convertToCodePointSequence = null;
     TreeNode foundTreeNode = null;
     TreeNode treeNodeInPlay = null;
     converterResults.addTreeNodeInPlay(currentIndex, rootTreeNode);
@@ -115,7 +106,6 @@ final class CodePointSequenceToCodePointSequenceConverter implements Converter {
           if (foundTreeNode.isLeafNode()) {
             converterResults.removeTreeNodeInPlay(i);
           }
-          result = true;
         }
         if (!foundTreeNode.isLeafNode()) {
           converterResults.updateTreeNodeInPlay(i, foundTreeNode);
@@ -123,7 +113,7 @@ final class CodePointSequenceToCodePointSequenceConverter implements Converter {
       }
     }
 
-    if (result) {
+    if (converterResults.convertToCodePointSequence != null) {
       for (int i = converterResults.treeNodesInPlaySize() - 1; i >= 0; --i) {
         if (converterResults.getConvertFromIndexForNodeInPlay(i) > converterResults.convertFromIndex) {
           converterResults.removeTreeNodeInPlay(i);
@@ -131,16 +121,13 @@ final class CodePointSequenceToCodePointSequenceConverter implements Converter {
       }
     }
 
-    if (!result && categoryToCodePointSequence != null) {
+    if (converterResults.convertToCodePointSequence == null && categoryToCodePointSequence != null) {
       final int [] toCodePoints = categoryToCodePointSequence.get(Character.getType(currentCodePoint));
       if (toCodePoints != null) {
         converterResults.convertFromIndex = currentIndex;
         converterResults.convertToCodePointSequence = toCodePoints;
-        result = true;
       }
     }
-
-    return result;
   }
 
   /**

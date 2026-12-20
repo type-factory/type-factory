@@ -76,21 +76,21 @@ final class CodePointToCodePointSequenceConverter implements Converter {
     this.maxConvertedLength = max;
   }
 
-  public boolean codePointConversionIsRequired(final int currentCodePoint, final int currentIndex, final ConverterResults converterResults) {
+  public void convertCodePointIfRequired(final int currentCodePoint, final int currentIndex, final ConverterResults converterResults) {
     if (converterResults instanceof ConverterResultsImpl converterResultsImpl) {
-      return codePointConversionIsRequired(currentCodePoint, currentIndex, converterResultsImpl);
+      convertCodePointIfRequired(currentCodePoint, currentIndex, converterResultsImpl);
+      return;
     }
     throw new IllegalArgumentException("Invalid argument - 'converterResults' must be of type " + ConverterResultsImpl.class.getName());
   }
 
-  private boolean codePointConversionIsRequired(final int currentCodePoint, final int currentIndex, final ConverterResultsImpl converterResults) {
+  private void convertCodePointIfRequired(final int currentCodePoint, final int currentIndex, final ConverterResultsImpl converterResults) {
+    converterResults.setConvertToCodePointSequence(null);
     int[] toCodePointSequence = getCodePointConversion(currentCodePoint);
     if (toCodePointSequence != null) {
       converterResults.setConvertFromIndex(currentIndex);
       converterResults.setConvertToCodePointSequence(toCodePointSequence);
-      return true;
     }
-    return false;
   }
 
   private int[] getCodePointConversion(final int fromCodePoint) {

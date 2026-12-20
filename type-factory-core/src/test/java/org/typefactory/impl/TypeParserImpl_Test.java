@@ -17,6 +17,7 @@ package org.typefactory.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatObject;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.text.Normalizer;
 import org.junit.jupiter.api.Test;
@@ -25,6 +26,7 @@ import org.junit.jupiter.params.converter.ConvertWith;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.typefactory.InvalidValueException;
 import org.typefactory.Subset;
 import org.typefactory.ShortType;
 import org.typefactory.TypeParser;
@@ -89,7 +91,7 @@ class TypeParserImpl_Test {
   }
 
   @Test
-  void parseToString_withConverterReturningNullCodePointSequence_returnsEmptyString() {
+  void parseToString_withNoConversionResult_preservesCodePoint() {
     final Converter converter = new Converter() {
       @Override
       public boolean isEmpty() {
@@ -117,9 +119,8 @@ class TypeParserImpl_Test {
       }
 
       @Override
-      public boolean codePointConversionIsRequired(
+      public void convertCodePointIfRequired(
           final int currentCodePoint, final int currentIndex, final ConverterResults converterResults) {
-        return true;
       }
     };
 
@@ -138,7 +139,9 @@ class TypeParserImpl_Test {
         Subset.builder().includeCodePoint('a').build(),
         converter);
 
-    assertThat(parser.parseToString("a")).isEmpty();
+    assertThat(parser.parseToString("a")).isEqualTo("a");
+    assertThatThrownBy(() -> parser.parseToString(" "))
+        .isInstanceOf(InvalidValueException.class);
   }
 
 
